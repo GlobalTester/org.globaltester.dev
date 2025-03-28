@@ -48,9 +48,6 @@ function getChangeLogFileForRepo {
 	elif [[ $1 =~ ^(de)|(com\.secunet)\.persosim ]];
 	then
 		echo "de.persosim.rcp/$CHANGELOG_FILE_NAME"
-	elif [[ $1 =~ ^com\.secunet\.poseidas ]];
-	then
-		echo "com.secunet.poseidas/$CHANGELOG_FILE_NAME"
 	fi
 }
 
@@ -194,9 +191,6 @@ function getGroupIdForBundle {
 	elif [[ $1 =~ ^com\.secunet\.persosim ]];
 	then
 		echo "com.secunet.persosim"
-	elif [[ $1 =~ ^com\.secunet\.poseidas ]];
-	then
-		echo "com.secunet.poseidas"
 	elif [[ $1 =~ ^com\.secunet ]];
 	then
 		echo "com.secunet"

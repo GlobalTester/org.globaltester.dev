@@ -7,7 +7,6 @@ GlobalTester
 ------------
 Product release engineering repositories:  
 `com.secunet.globaltester.prove.epa`  
-`com.secunet.globaltester.prove.epa.poseidas`  
 `com.secunet.globaltester.prove.epareader`  
 `com.secunet.globaltester.prove.epp`  
 `com.secunet.globaltester.prove.idl`  
@@ -22,12 +21,3 @@ Product release engineering repository:
 
 PersoSim the open source eID simulator. See [http://www.persosim.de] for more details.
 Development entrypoint is the Eclipse Rich Client Platform project 'de.persosim.rcp'. Inside of that repository you will find a releng project which contains a maven aggregator build definition which build the product to an executable. Within your Eclipse workspace you can open the product definition file in 'de.persosim.rcp.product' and create/launch a new launch configuration from there.
-
-POSeIDAS
---------
-Product release engineering repository:  
-`com.secunet.poseidas`  
-
-POSeIDAS implements additional features for PersoSim, the open source eID simulator. See [http://www.persosim.de] for more details.
-These are implemented according to TR-03110 and are used to simulate functionalities of eIDAS tokens.
-Start development/exploration in the repository 'com.secunet.poseidas'. Inside of that repository you will find a releng project which contains a maven aggregator build definition which builds the product to an executable. Within your Eclipse workspace you can open the product definition file in 'com.secunet.poseidas.product' and create/launch a new launch configuration from there.
