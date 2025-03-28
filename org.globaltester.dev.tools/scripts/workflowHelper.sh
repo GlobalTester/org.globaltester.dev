@@ -2,6 +2,8 @@
 # must be called from root directory
 . org.globaltester.dev/org.globaltester.dev.tools/scripts/helper.sh
 
+[ -z "$MVN_COMMAND" ] && MVN_COMMAND=mvn
+
 BUILDTYPE_NIGHTLY=NIGHTLY
 BUILDTYPE_HOTFIX=HOTFIX
 BUILDTYPE_RELEASE=RELEASE
@@ -370,7 +372,7 @@ while true; do
 		"7")
 			echo "Build the desired products"
 			cd "$AGGREGATOR"
-			mvn clean verify $MAVEN_QUALIFIER
+			$MVN_COMMAND clean verify $MAVEN_QUALIFIER
 			if [ $? -ne 0 ]; then
 				echo
 				echo "Failed to create build of all products"

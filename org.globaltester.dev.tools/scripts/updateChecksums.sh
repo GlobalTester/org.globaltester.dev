@@ -2,6 +2,8 @@
 # must be called from root directory
 . org.globaltester.dev/org.globaltester.dev.tools/scripts/helper.sh
 
+[ -z "$MVN_COMMAND" ] && MVN_COMMAND=mvn
+
 # parameter handling
 while [ $# -gt 1 ]
 do
@@ -26,8 +28,8 @@ PROJECT=`getAbsolutePath "$1"`
 cd org.globaltester.dev/org.globaltester.dev.tools
 
 #ensure tools are compiled
-mvn compile
+$MVN_COMMAND compile
 
 #call class via maven
-mvn exec:java -Dexec.mainClass="org.globaltester.dev.tools.TestScriptChecksum" -Dexec.args="$PROJECT"
+$MVN_COMMAND exec:java -Dexec.mainClass="org.globaltester.dev.tools.TestScriptChecksum" -Dexec.args="$PROJECT"
 
