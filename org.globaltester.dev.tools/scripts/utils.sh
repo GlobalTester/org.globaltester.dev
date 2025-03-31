@@ -54,6 +54,8 @@ XEPHYR_GENERAL_DISP=:20
 XEPHYR_LOCK_FILE=/tmp/XephyrGeneral.lock
 XEPHYR_GENERAL_PID=
 
+[ -z "MVN_COMMAND" ] && MVN_COMMAND=mvn
+
 alias fordirs="$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tools/scripts/fordirs"
 alias forrepos="$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tools/scripts/fordirs -g"
 
@@ -61,7 +63,7 @@ alias cloneproduct="$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tool
 
 alias cloneall='cloneproduct com.secunet.globaltester.universe'
 
-alias fastmvn="mvn verify --offline -DskipInstall=true -DskipZip=true"
+alias fastmvn="$MVN_COMMAND verify -DskipInstall=true -DskipZip=true"
 
 alias mergebasereset="forrepos 'git reset \`git merge-base HEAD origin/master\`'"
 alias mergebaselog="forrepos 'git log \`git merge-base HEAD origin/master\`..HEAD'"
