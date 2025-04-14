@@ -50,7 +50,7 @@ pipeline {
 
 		stage('Build') {
 			steps {
-				sh "sudo update-java-alternatives --set $JAVA_HOME_21_X64"	// set java version https://secuspace.secunet.de:8443/display/HLSDOIKB/Java
+				sh "sudo update-java-alternatives --set $JAVA_HOME_17_X64"	// set java version https://secuspace.secunet.de:8443/display/HLSDOIKB/Java
 
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
 					sh "mvn ${MAVEN_PARAMS} -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}"
