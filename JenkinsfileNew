@@ -1,6 +1,6 @@
 pipeline {
 	agent {
-		label "ubuntu-2204"
+		label "ubuntu-preview"
 	}
 
 	options {
@@ -8,18 +8,7 @@ pipeline {
 		disableConcurrentBuilds()
 	}
 
-	environment {
-		MAVEN_OPTS = "-Dhttp.proxyHost=proxy.secunet.de -Dhttp.proxyPort=3128 -Dhttps.proxyHost=proxy.secunet.de -Dhttps.proxyPort=3128"
-	}
-
 	stages {
-		stage("Install prerequisites") {
-			steps {
-				sh "sudo apt-get update"
-				sh "sudo apt-get install maven"
-			}
-		}
-
 		stage('Checkout project') {
 			steps {
 				checkout([$class: 'GitSCM', 
