@@ -9,7 +9,7 @@ pipeline {
 	}
 
 	environment {
-		MAVEN_OPTS = "-Dhttp.proxyHost=proxy.secunet.de -Dhttp.proxyPort=3128 -Dhttps.proxyHost=proxy.secunet.de -Dhttps.proxyPort=3128 -Dstyle.color=never"
+		MAVEN_OPTS = "-Dhttp.proxyHost=proxy.secunet.de -Dhttp.proxyPort=3128 -Dhttps.proxyHost=proxy.secunet.de -Dhttps.proxyPort=3128"
 	}
 
 	stages {
