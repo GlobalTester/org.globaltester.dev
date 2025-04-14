@@ -10,6 +10,13 @@ pipeline {
 	}
 
 	stages {
+		stage("Install prerequisites") {
+			steps {
+				sh "sudo apt-get update"
+				sh "sudo apt-get install maven"
+			}
+		}
+
 		stage('Checkout project') {
 			steps {
 				checkout([$class: 'GitSCM', 
