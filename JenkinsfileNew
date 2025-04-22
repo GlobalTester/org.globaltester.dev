@@ -8,6 +8,10 @@ pipeline {
 		disableConcurrentBuilds()
 	}
 
+	environment {
+		JAVA_HOME = """${JAVA_HOME_17_X64}"""
+	}
+
 	stages {
 		stage('Checkout project') {
 			steps {
@@ -42,13 +46,10 @@ pipeline {
 
 		stage('Build') {
 			steps {
+				sh "sudo update-java-alternatives --set $JAVA_HOME"
+
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
-					sh '''
-						sudo update-java-alternatives --set $JAVA_HOME_17_X64
-						printenv
-						java --version
-						mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}
-					'''
+					sh "mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}"
 				}
 			}
 		}
