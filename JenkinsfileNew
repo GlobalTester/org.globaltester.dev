@@ -42,12 +42,13 @@ pipeline {
 
 		stage('Build') {
 			steps {
-				sh "sudo update-java-alternatives --set $JAVA_HOME_17_X64"	// set java version https://secuspace.secunet.de:8443/display/HLSDOIKB/Java
-				sh "printenv"
-				sh "java --version"
-
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
-					sh "mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}"
+					sh '''
+						sudo update-java-alternatives --set $JAVA_HOME_17_X64
+						printenv
+						java --version
+						mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}
+					'''
 				}
 			}
 		}
