@@ -47,16 +47,19 @@ pipeline {
 		stage("Install prerequisites") {
 			steps {
 				sh "sudo apt-get update"
-				sh "sudo apt-get install libswt-gtk-4-java"
+				sh "sudo apt-get install libswt-gtk-4-java xvfb"
 			}
 		}
 
 		stage('Build') {
+			environment {
+				DISPLAY = ":99"
+			}
 			steps {
 				sh "sudo update-java-alternatives --set $JAVA_HOME"
 
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
-					sh "mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}"
+					sh "Xvfb :99 & mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}"
 				}
 			}
 		}
