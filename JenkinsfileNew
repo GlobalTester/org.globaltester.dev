@@ -47,7 +47,7 @@ pipeline {
 		stage("Install prerequisites") {
 			steps {
 				sh "sudo apt-get update"
-				sh "sudo apt-get install libgtk-4-dev"
+				sh "sudo apt-get install libswt-gtk-4-java"
 			}
 		}
 
