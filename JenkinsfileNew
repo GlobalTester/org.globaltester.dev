@@ -10,6 +10,7 @@ pipeline {
 
 	environment {
 		JAVA_HOME = """${JAVA_HOME_17_X64}"""
+		SONAR_URL = "http://sonarqube.lab.e.secunet.de"
 	}
 
 	stages {
@@ -57,9 +58,18 @@ pipeline {
 			}
 			steps {
 				sh "sudo update-java-alternatives --set $JAVA_HOME"
+				sh "Xvfb $DISPLAY &"	// start virtual x server in background (& at end is important!)
 
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
-					sh "Xvfb :99 & mvn ${MAVEN_PARAMS} -X -Dstyle.color=never -DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` -Dmaven.test.failure.ignore -DfailIfNoTests=false ${MAVEN_TARGETS}"
+					sh "mvn ${MAVEN_PARAMS} \
+						-X \
+						-e \
+						-Dstyle.color=never \
+						-DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` \
+						-Dmaven.test.failure.ignore \
+						-DfailIfNoTests=false \
+						-Dsonar.host.url=$SONAR_URL \
+						${MAVEN_TARGETS}"
 				}
 			}
 		}
