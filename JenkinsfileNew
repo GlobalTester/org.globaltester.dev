@@ -102,10 +102,4 @@ pipeline {
 			}
 		}
 	}
-
-	post {
-        always {
-            archiveArtifacts artifacts: '/workspace/workspace/GlobalTester_PersoSim/GlobalTester Release/org.globaltester.platform/org.globaltester.platform.integrationtest/target/work/data/.metadata/.log'
-        }
-    }
 }
