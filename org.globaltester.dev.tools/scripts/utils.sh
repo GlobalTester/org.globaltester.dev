@@ -54,6 +54,10 @@ XEPHYR_GENERAL_DISP=:20
 XEPHYR_LOCK_FILE=/tmp/XephyrGeneral.lock
 XEPHYR_GENERAL_PID=
 
+XVFB_GENERAL_DISP=:21
+XVFB_LOCK_FILE=/tmp/XvfbGeneral.lock
+XVFB_GENERAL_PID=
+
 [ -z "MVN_COMMAND" ] && MVN_COMMAND=mvn
 
 alias fordirs="$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tools/scripts/fordirs"
@@ -63,7 +67,7 @@ alias cloneproduct="$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tool
 
 alias cloneall='cloneproduct com.secunet.globaltester.universe'
 
-alias fastmvn="$MVN_COMMAND verify -DskipInstall=true -DskipZip=true"
+alias fastmvn="$MVN_COMMAND verify -DskipInstall=true -DskipZip=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false"
 
 alias mergebasereset="forrepos 'git reset \`git merge-base HEAD origin/master\`'"
 alias mergebaselog="forrepos 'git log \`git merge-base HEAD origin/master\`..HEAD'"
@@ -106,21 +110,42 @@ function gtlic {
 }
 
 function inXephyr {
-	COMMANDSTRING="export GLOBALTESTER_LICENSE_DATA=`grep -v -e "---" "$DATA_FOLDER/license/gt_build.lic" | dos2unix | base64 -d | xxd -p | tr -d '\n'`; ";
-	
+	COMMANDSTRING="gtlic;";
+
 	for CURRENT in "$@"
 	do
 		COMMANDSTRING="$COMMANDSTRING\"`printf %q "$CURRENT"`\" "
 	done
-	 
+
 	if [ ! -f "$XEPHYR_LOCK_FILE" ]
 	then
-		setsid bash -c "touch $XEPHYR_LOCK_FILE; Xephyr $XEPHYR_GENERAL_DISP; rm $XEPHYR_LOCK_FILE" & disown
+		setsid bash -l -c "touch $XEPHYR_LOCK_FILE; Xephyr $XEPHYR_GENERAL_DISP; rm $XEPHYR_LOCK_FILE" & disown
 		sleep 1
 		DISPLAY="$XEPHYR_GENERAL_DISP" setsid x-window-manager & disown
 	fi
 	sleep 1
 	DISPLAY="$XEPHYR_GENERAL_DISP" bash -i -c "$COMMANDSTRING"
+}
+
+function inXvfb {
+	COMMANDSTRING="gtlic;";
+
+	for CURRENT in "$@"
+	do
+		alias "$CURRENT" > /dev/null 2>&1 && COMMANDSTRING="$COMMANDSTRING $CURRENT " || COMMANDSTRING="$COMMANDSTRING\"`printf %q "$CURRENT"`\" "
+	done
+
+	if [ ! -f "$XVFB_LOCK_FILE" ]
+	then
+		setsid bash -l -c "touch $XVFB_LOCK_FILE; Xvfb -ac $XVFB_GENERAL_DISP -screen 0 1024x768x16; rm $XVFB_LOCK_FILE" & disown
+		sleep 1
+		export DISPLAY="$XVFB_GENERAL_DISP"
+	fi
+
+	COMMANDSTRING="$COMMANDSTRING; killall Xvfb";
+
+	sleep 1
+	bash -i -l -c "$COMMANDSTRING"
 }
 
 function gtbuild_staging {
@@ -138,7 +163,7 @@ function gtbuild_staging {
 	fi
 	SONARBRANCH="staging_${USER_ID}"
 	echo Staging build with branch \"$SONARBRANCH"\""
-	export GLOBALTESTER_LICENSE_DATA=`grep -v -e "---" "$DATA_FOLDER/license/gt_build.lic" | dos2unix | base64 -d | xxd -p | tr -d '\n'`; inXephyr mvn -DskipZip -DskipInstall -DfailIfNoTests=false -P-tycho-surefire clean verify sonar:sonar -D"sonar.branch=$SONARBRANCH"
+	gtlic; inXephyr mvn -DskipZip -DskipInstall -DfailIfNoTests=false -P-tycho-surefire clean verify sonar:sonar -D"sonar.branch=$SONARBRANCH"
 }
 
 function mergebasediff {
@@ -313,7 +338,7 @@ function clonelocal {
 
 function mkdevenv {
 	CURRENT_DIR=`pwd`
-	
+
 	if [ -d "$DEV_HOME" ]
 	then
 		echo Already existing folder dev, aborting...
@@ -329,11 +354,11 @@ function mkdevenv {
 
 	cd "$REPOS_FOLDER"
 	git clone ${ORIGIN_SOURCE}org.globaltester.dev
-	
+
 	cd "$MIRROR_FOLDER"
-	
+
 	updatemirrors
-	
+
 	cd "$CURRENT_DIR"
 }
 
@@ -355,7 +380,6 @@ function _createenv {
 
 	mkdir -p "$WU_PATH"
 	mkdir -p "$WU_PATH/$ENV_REPOS_FOLDER"
-	
 }
 
 function _copyfolder {
@@ -447,7 +471,7 @@ function mkgtenv {
 	WU_PATH="$ENVIRONMENTS_FOLDER/$IDENTIFIER"
 
 	_createenv "$IDENTIFIER"
-	
+
 	if [ -e "$BASE_PATH" ]
 	then
 		_copyeclipse "$IDENTIFIER" "$BASE_LINK"
@@ -467,13 +491,12 @@ function lsenv {
 }
 
 function gotoenv {
-    if [ -z $1 ]
-    then
-    	echo "An identifier is needed for entering a dev environment"
+	if [ -z $1 ]
+	then
+		echo "An identifier is needed for entering a dev environment"
 		lsenv
-    	return
-    fi
-	
+		return
+	fi
 	ENV_PATH="$ENVIRONMENTS_FOLDER/$1"
 
 	if [ ! -d "$ENV_PATH" ]
@@ -486,13 +509,13 @@ function gotoenv {
 }
 
 function gotorepos {
-    if [ -z $1 ]
-    then
-        echo "An identifier is needed for entering a dev environments repository directory"
+	if [ -z $1 ]
+	then
+		echo "An identifier is needed for entering a dev environments repository directory"
 		lsenv
-        return
-    fi
-	
+	return
+	fi
+
 	gotoenv "$1"
 	cd "$ENV_REPOS_FOLDER"
 }
