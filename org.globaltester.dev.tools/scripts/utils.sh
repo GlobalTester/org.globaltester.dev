@@ -98,8 +98,8 @@ function isWSL {
 }
 
 function gtlic {
-	[ -e "$DEV_HOME"/data/gt_build.lic ] || ( echo Please store license file at "$DEV_HOME"/data/gt_build.lic; return 1 )
-	export GLOBALTESTER_LICENSE_DATA=`grep -v -e "--" "$DEV_HOME"/data/gt_build.lic | dos2unix | base64 -d | xxd -p | tr -d "\\n"`;
+	[ -e "$DATA_FOLDER"/gt_build.lic ] || ( echo Please store license file at "$DATA_FOLDER"/gt_build.lic; return 1 )
+	export GLOBALTESTER_LICENSE_DATA=`grep -v -e "--" "$DATA_FOLDER"/gt_build.lic | dos2unix | base64 -d | xxd -p | tr -d "\\n"`;
 
 	if isWSL ; then
 		echo "Running in WSL"
@@ -163,94 +163,11 @@ function gtbuild_staging {
 	fi
 	SONARBRANCH="staging_${USER_ID}"
 	echo Staging build with branch \"$SONARBRANCH"\""
-	gtlic; inXephyr mvn -DskipZip -DskipInstall -DfailIfNoTests=false -P-tycho-surefire clean verify sonar:sonar -D"sonar.branch=$SONARBRANCH"
+	gtlic; inXvfb mvn -DskipZip -DskipInstall -DfailIfNoTests=false -P-tycho-surefire clean verify sonar:sonar -D"sonar.branch=$SONARBRANCH"
 }
 
 function mergebasediff {
 	forrepos 'git diff --color '"$@"' `git merge-base HEAD origin/master`  HEAD' | less -F -r
-}
-
-function parallelBuild {
-
-	BRANCH=$1
-
-	if [ -z $BRANCH ]
-	then
-		BRANCH=master
-	fi
-
-	SOURCE=$2
-
-	if [ -z $SOURCE ]
-	then
-		SOURCE=$GT_MIRROR/
-	fi
-
-	RESULTS=`mktemp -d`
-	echo "Storing results in $RESULTS"
-
-	XEPHYR_PID=
-	ORIG_DISPLAY=$DISPLAY
-
-	which Xephyr
-	if [ 0 -eq `which Xephyr > /dev/null; echo $?` ]
-	then
-		DISPLAY_XEPHYR=:10
-		Xephyr $DISPLAY_XEPHYR &
-		XEPHYR_PID=$!
-		DISPLAY=$DISPLAY_XEPHYR
-		if [ 0 -eq $? ]
-		then
-			sleep 1
-			x-window-manager &
-		fi
-	fi
-
-	DIR=`pwd`
-	cd "$REPOS_FOLDER/gitolite-admin/testuser/"
-
-	echo -e "com.secunet.globaltester.universe
-com.secunet.globaltester.prove.epa
-com.secunet.globaltester.prove.epareader
-com.secunet.globaltester.prove.epp
-com.secunet.globaltester.prove.is
-com.secunet.persosim.profiletool
-de.persosim.rcp
-org.globaltester.platform" | nice parallel $PARALLEL_BUILD_PARAMS --progress --files --res "$RESULTS" "$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tools/scripts/testBuild.sh --repo {} -- --source $SOURCE --branch $BRANCH --non-interactive"
-
-	echo Build results:
-	grep -R -e "BUILD" $RESULTS
-	echo Failed during dependency resolution:
-	grep -R -e "not successful" $RESULTS;
-
-	cd "$DIR"
-}
-
-function watchBuild {
-	DIR=$1
-	NAME=pbuild
-	screen -S $NAME -m -d
-
-	screen -S $NAME -X defscrollback 50000
-
-	screen -S $NAME -X exec /bin/bash -c "while true; do clear; echo Build results:; grep -R -e \"BUILD\" $DIR; echo Failed during dependency resolution:; grep -R -e \"not successful\" $DIR; sleep 2; done;"
-	screen -S $NAME -X title "Build overview"
-
-	for CURRENT in `ls $DIR`
-	do
-		for JOB in `ls $DIR/$CURRENT`
-		do
-			screen -S $NAME -X screen
-			screen -S $NAME -X title "$CURRENT/$JOB standard out"
-			screen -S $NAME -X exec /bin/bash -c "while true; do tail -fn +1 $DIR/$CURRENT/$JOB/stdout; sleep 2; done;"
-			screen -S $NAME -X screen
-			screen -S $NAME -X title "$CURRENT/$JOB standard err"
-			screen -S $NAME -X exec /bin/bash -c "while true; do tail -fn +1 $DIR/$CURRENT/$JOB/stderr; sleep 2; done;"
-		done
-	done
-
-	screen -S $NAME -X select 0
-	screen -r $NAME	
 }
 
 function ee {
