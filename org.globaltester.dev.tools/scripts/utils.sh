@@ -67,7 +67,7 @@ alias cloneproduct="$REPOS_FOLDER/org.globaltester.dev/org.globaltester.dev.tool
 
 alias cloneall='cloneproduct com.secunet.globaltester.universe'
 
-alias fastmvn="$MVN_COMMAND verify -DskipInstall=true -DskipZip=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false"
+alias fastmvn="$MVN_COMMAND -DskipInstall=true -DskipZip=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false"
 
 alias mergebasereset="forrepos 'git reset \`git merge-base HEAD origin/master\`'"
 alias mergebaselog="forrepos 'git log \`git merge-base HEAD origin/master\`..HEAD'"
