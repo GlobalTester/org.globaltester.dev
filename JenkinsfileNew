@@ -69,6 +69,7 @@ pipeline {
 						-DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` \
 						-Dmaven.test.failure.ignore \
 						-DfailIfNoTests=false \
+						-Dsurefire.failIfNoSpecifiedTests=false \
 						-Dsonar.host.url=$SONAR_URL \
 						${MAVEN_TARGETS}"
 				}
