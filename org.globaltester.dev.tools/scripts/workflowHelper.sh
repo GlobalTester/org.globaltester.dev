@@ -299,7 +299,7 @@ while true; do
 				CURRENT_DATE=`getCurrentDateFromChangeLog $CURRENT_REPO`
 				CURRENT_VERSION=`getCurrentVersionFromChangeLog $CURRENT_REPO`
 				bash $BASH_OPTIONS org.globaltester.dev/org.globaltester.dev.tools/scripts/stampFiles.sh "$CURRENT_REPO" "$CURRENT_VERSION" "$CURRENT_DATE"
-				
+
 				#update versions within POM files
 				for CURRENT_PROJECT in $CURRENT_REPO/*/
 				do
@@ -307,12 +307,12 @@ while true; do
 					then
 						continue;
 					fi
-					
+
 					echo Updating pom.xml in "$CURRENT_PROJECT"
-					
-					ARTIFACT_IDS=`xmlstarlet sel -t -v "//artifactId" $CURRENT_PROJECT/pom.xml`
+
+					ARTIFACT_IDS=`xmlstarlet sel -t -v "//_:artifactId" $CURRENT_PROJECT/pom.xml`
 					ARTIFACT_COUNTER=1
-					
+
 					#update version for all artifactIds
 					for ARTIFACT_ID in $ARTIFACT_IDS
 					do
@@ -334,19 +334,17 @@ while true; do
 					#			;;
 					#		esac
 					#	done
-						
+
 						#update version corresponding to artifactId
 							ARTIFACT_VERSION=`getCurrentVersionFromChangeLog $ARTIFACT_ID`
 						if [ "$ARTIFACT_VERSION" ]
 						then
 							ARTIFACT_VERSION=`getCurrentVersionFromChangeLog $ARTIFACT_ID`
-							xmlstarlet ed -P --inplace -u "/descendant::artifactId[$ARTIFACT_COUNTER]/parent::node()/version" -v "$ARTIFACT_VERSION-SNAPSHOT" "$CURRENT_PROJECT"/pom.xml
+							xmlstarlet ed -P --inplace -u "/descendant::_:artifactId[$ARTIFACT_COUNTER]/parent::node()/_:version" -v "$ARTIFACT_VERSION-SNAPSHOT" "$CURRENT_PROJECT"/pom.xml
 						fi
 						((ARTIFACT_COUNTER++))
 					done
-					
 				done
-				
 			done
 
 			commitChanges "Commit files modified with version numbers?" "Update version numbers" "."
