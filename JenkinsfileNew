@@ -11,7 +11,8 @@ pipeline {
 
 	environment {
 		JAVA_HOME = "/usr/lib/jvm/temurin-${JAVA_VERSION}-jdk-amd64"
-		SONAR_URL = "http://sonarqube.lab.e.secunet.de"
+		// SONAR_URL = "http://sonarqube.lab.e.secunet.de" // SonarQube Community Edition
+		SONAR_URL = "http://sonarqube-develop.lab.e.secunet.de"
 	}
 
 	stages {
@@ -61,6 +62,8 @@ pipeline {
 				sh "sudo update-java-alternatives --set $JAVA_HOME"
 				sh "Xvfb $DISPLAY &"	// start virtual x server in background (& at end is important!)
 
+				// sonar.branch.name not supported in SonarQube Community Edition!
+				
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
 					sh "mvn ${MAVEN_PARAMS} \
 						-X \
@@ -71,6 +74,7 @@ pipeline {
 						-DfailIfNoTests=false \
 						-Dsurefire.failIfNoSpecifiedTests=false \
 						-Dsonar.host.url=$SONAR_URL \
+						-Dsonar.branch.name=\"${BRANCH_NAME}\" \
 						${MAVEN_TARGETS}"
 				}
 			}
