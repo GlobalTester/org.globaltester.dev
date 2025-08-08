@@ -108,4 +108,11 @@ pipeline {
 			}
 		}
 	}
+
+	post { 
+        always {
+			echo "show file system disk space usage ('df -h')"
+            df -h
+        }
+    }
 }
