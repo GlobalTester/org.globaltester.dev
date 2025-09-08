@@ -1,23 +1,24 @@
 pipeline {
 	agent {
-		label "ubuntu-2204"
+		label "ubuntu-preview"
 	}
 
 	options {
 		skipDefaultCheckout()
 		disableConcurrentBuilds()
-		timeout(time: 5, unit: 'HOURS') 
+		timeout(time: 5, unit: 'HOURS')
 	}
 
 	environment {
 		JAVA_HOME = "/usr/lib/jvm/temurin-${JAVA_VERSION}-jdk-amd64"
-		SONAR_URL = "http://sonarqube.lab.e.secunet.de"
+		// SONAR_URL = "http://sonarqube.lab.e.secunet.de" // SonarQube Community Edition
+		SONAR_URL = "http://sonarqube-develop.lab.e.secunet.de"
 	}
 
 	stages {
 		stage('Checkout project') {
 			steps {
-				checkout([$class: 'GitSCM', 
+				checkout([$class: 'GitSCM',
 					branches: [[name: "${BRANCH_NAME}"]],
 					doGenerateSubmoduleConfigurations: false,
 					extensions: [[$class: 'RelativeTargetDirectory', relativeTargetDir: "${PROJECT_NAME}"],[$class: 'CleanCheckout']],
@@ -26,15 +27,15 @@ pipeline {
 				])
 			}
 		}
-		
+
 		stage('Checkout dependencies') {
 			steps {
 				script {
 					def repoList = sh returnStdout: true, script: "cat ${PROJECT_NAME}/${PROJECT_NAME}.releng/pom.xml | grep '<module>' | sed -e 's|.*\\.\\.\\/\\.\\.\\/\\([^/]*\\)\\/.*<\\/module>.*|\\1|' | sort -u"
 					def repos = repoList.readLines()
 					for (String curRepo : repos) {
-						echo "Checkout dependencies for '${curRepo}'"				
-						checkout([$class: 'GitSCM', 
+						echo "Checkout dependencies for '${curRepo}'"
+						checkout([$class: 'GitSCM',
 							branches: [[name: "${BRANCH_NAME}"]],
 							doGenerateSubmoduleConfigurations: false,
 							extensions: [[$class: 'RelativeTargetDirectory', relativeTargetDir: "${curRepo}"],[$class: 'CleanCheckout']],
@@ -61,15 +62,19 @@ pipeline {
 				sh "sudo update-java-alternatives --set $JAVA_HOME"
 				sh "Xvfb $DISPLAY &"	// start virtual x server in background (& at end is important!)
 
+				// sonar.branch.name not supported in SonarQube Community Edition!
+				
 				dir("${PROJECT_NAME}/${PROJECT_NAME}.releng/"){
 					sh "mvn ${MAVEN_PARAMS} \
 						-X \
 						-e \
 						-Dstyle.color=never \
 						-DforceContextQualifier=`${MAVEN_CONTEXT_QUALIFIER}` \
-						-Dmaven.test.failure.ignore \
+						-Dmaven.test.failure.ignore=true \
 						-DfailIfNoTests=false \
+						-Dsurefire.failIfNoSpecifiedTests=false \
 						-Dsonar.host.url=$SONAR_URL \
+						-Dsonar.branch.name=\"${BRANCH_NAME}\" \
 						${MAVEN_TARGETS}"
 				}
 			}
@@ -103,4 +108,11 @@ pipeline {
 			}
 		}
 	}
+
+	post { 
+        always {
+			echo "show file system disk space usage ('df -h')"
+            sh "df -h"
+        }
+    }
 }

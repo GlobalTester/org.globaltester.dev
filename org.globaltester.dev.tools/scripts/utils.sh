@@ -161,9 +161,33 @@ function gtbuild_staging {
 		fi
 		cd "$DIR"
 	fi
-	SONARBRANCH="staging_${USER_ID}"
-	echo Staging build with branch \"$SONARBRANCH"\""
-	gtlic; inXvfb mvn -DskipZip -DskipInstall -DfailIfNoTests=false -P-tycho-surefire clean verify sonar:sonar -D"sonar.branch=$SONARBRANCH"
+	SONARBRANCH="staging_${USER_ID}" # Branch analysis is only available in Developer Edition and above. (-D"sonar.branch=$SONARBRANCH")
+	SONARPROJECTKEY="globaltester_${USER_ID}"
+	SONARPROJECTNAME="GlobalTester ${USER_ID}"
+	echo Staging build with project \"$SONARPROJECTNAME"\""
+	gtlic; #inXvfb
+	mvn -Pjacoco -DskipZip -DskipInstall -DfailIfNoTests=false -D"sonar.projectKey=$SONARPROJECTKEY" -D"sonar.projectName=$SONARPROJECTNAME" clean verify sonar:sonar
+}
+
+function gtbuild_staging_persosim {
+	if [ -n "$1" ]
+	then
+		DIR="$ENVIRONMENTS_FOLDER/$1/repos/de.persosim.rcp/de.persosim.rcp.releng/"
+
+		if [ ! -d "$DIR" ]
+		then
+			echo "$DIR does not exist"
+			lsenv
+			return
+		fi
+		cd "$DIR"
+	fi
+	#SONARBRANCH="staging_persosim_${USER_ID}" # Branch analysis is only available in Developer Edition and above. (-D"sonar.branch=$SONARBRANCH")
+	SONARPROJECTKEY="persosim_${USER_ID}"
+	SONARPROJECTNAME="PersoSim ${USER_ID}"
+	echo Staging build with project \"$SONARPROJECTNAME"\""
+	gtlic; #inXvfb
+	mvn -Pjacoco -DskipZip -DskipInstall -DfailIfNoTests=false -D"sonar.projectKey=$SONARPROJECTKEY" -D"sonar.projectName=$SONARPROJECTNAME" clean verify sonar:sonar
 }
 
 function mergebasediff {
@@ -230,6 +254,7 @@ complete -F _existing_envs mkeclipse
 complete -F _existing_envs mkgtenv
 complete -F _existing_envs mkenv
 complete -F _existing_envs gtbuild_staging
+complete -F _existing_envs gtbuild_staging_persosim
 
 
 function eeee {
