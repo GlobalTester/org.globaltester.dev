@@ -1,6 +1,7 @@
 pipeline {
 	agent {
-		label "ubuntu-preview"
+		// label "ubuntu-preview"
+		label "ubuntu-2204"
 	}
 
 	options {
