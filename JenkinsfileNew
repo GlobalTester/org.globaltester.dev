@@ -23,7 +23,7 @@ pipeline {
 					doGenerateSubmoduleConfigurations: false,
 					extensions: [[$class: 'RelativeTargetDirectory', relativeTargetDir: "${PROJECT_NAME}"],[$class: 'CleanCheckout']],
 					submoduleCfg: [],
-					userRemoteConfigs: [[credentialsId: 'bitbucket-globaltester', url: "ssh://git@bitbucket.secunet.de:7999/gt/${PROJECT_NAME}"]]
+					userRemoteConfigs: [[credentialsId: 'gitlab-globaltester-deploy-token', url: "https://code.secunet.de/hls/globaltester/${PROJECT_NAME}"]]
 				])
 			}
 		}
@@ -40,7 +40,7 @@ pipeline {
 							doGenerateSubmoduleConfigurations: false,
 							extensions: [[$class: 'RelativeTargetDirectory', relativeTargetDir: "${curRepo}"],[$class: 'CleanCheckout']],
 							submoduleCfg: [],
-							userRemoteConfigs: [[credentialsId: 'bitbucket-globaltester', url: "ssh://git@bitbucket.secunet.de:7999/gt/${curRepo}"]]
+							userRemoteConfigs: [[credentialsId: 'gitlab-globaltester-deploy-token', url: "https://code.secunet.de/hls/globaltester/${curRepo}"]]
 						])
 					}
 				}
