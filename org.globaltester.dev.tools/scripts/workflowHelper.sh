@@ -311,7 +311,7 @@ while true; do
 					echo Updating pom.xml in "$CURRENT_PROJECT"
 
 					ARTIFACT_IDS=`xmlstarlet sel -t -v "//_:artifactId" $CURRENT_PROJECT/pom.xml`
-					ARTIFACT_COUNTER=1
+					ARTIFACT_COUNTER=0
 
 					#update version for all artifactIds
 					for ARTIFACT_ID in $ARTIFACT_IDS
@@ -335,14 +335,16 @@ while true; do
 					#		esac
 					#	done
 
+						((ARTIFACT_COUNTER++))
 						#update version corresponding to artifactId
-							ARTIFACT_VERSION=`getCurrentVersionFromChangeLog $ARTIFACT_ID`
+						echo "$ARTIFACT_ID" | grep -q -v -e de.persosim -e org.globaltester -e com.secunet && continue
+						
+						ARTIFACT_VERSION=`getCurrentVersionFromChangeLog $ARTIFACT_ID`
 						if [ "$ARTIFACT_VERSION" ]
 						then
 							ARTIFACT_VERSION=`getCurrentVersionFromChangeLog $ARTIFACT_ID`
 							xmlstarlet ed -P --inplace -u "/descendant::_:artifactId[$ARTIFACT_COUNTER]/parent::node()/_:version" -v "$ARTIFACT_VERSION-SNAPSHOT" "$CURRENT_PROJECT"/pom.xml
 						fi
-						((ARTIFACT_COUNTER++))
 					done
 				done
 			done
