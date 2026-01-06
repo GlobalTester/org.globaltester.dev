@@ -154,8 +154,8 @@ case "$SOURCE" in
 	GlobalTester|globaltester|gt|GT|GLOBALTESTER)
 		CLONE_URI=git@github.com:GlobalTester/
 	;;
-	bitbucket)
-		CLONE_URI=ssh://git@bitbucket.secunet.de:7999/gt/
+	gitlab)
+		CLONE_URI=https://code.secunet.de/hls/globaltester
 	;;
 	gitolite)
 		CLONE_URI=ssh://git@globaltester-git.secunet.com:2021/

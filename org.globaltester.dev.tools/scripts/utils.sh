@@ -17,7 +17,7 @@ fi
 
 if [ -z "$ORIGIN_SOURCE" ]
 then
-	ORIGIN_SOURCE="ssh://git@bitbucket.secunet.de:7999/gt/"
+	ORIGIN_SOURCE="gitlab"
 fi
 
 if [ -z "$MIRROR_FOLDER" ]
