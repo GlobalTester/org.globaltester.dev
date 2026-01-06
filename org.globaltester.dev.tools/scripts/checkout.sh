@@ -155,7 +155,7 @@ case "$SOURCE" in
 		CLONE_URI=git@github.com:GlobalTester/
 	;;
 	gitlab)
-		CLONE_URI=https://code.secunet.de/hls/globaltester
+		CLONE_URI=git@code.secunet.de/hls/globaltester/
 	;;
 	gitolite)
 		CLONE_URI=ssh://git@globaltester-git.secunet.com:2021/
