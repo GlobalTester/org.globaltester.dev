@@ -3,7 +3,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.globaltester</groupId>
 	<artifactId>org.globaltester.dev.tools</artifactId>
-	<version>4.1.9-SNAPSHOT</version>
+	<version>4.1.10-SNAPSHOT</version>
 	<properties>
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
