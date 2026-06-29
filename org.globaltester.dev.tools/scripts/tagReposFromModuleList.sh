@@ -6,37 +6,32 @@ set -e
 echo "Tag repositories"
 
 MODULE_LIST="$1"
-SUFFIX="$2"
-[ -n "$SUFFIX" ] && SUFFIX="_$SUFFIX"
-
-
-if [ -z "$MODULE_LIST" ]
-then
-	echo "Give the path to the modules.list files as first parameter"
-	exit 1
-fi
+[ -z "$MODULE_LIST" ] && echo 'This needs a module.list as the first parameter' && exit 1
+case "$3" in
+  snapshot|rc*|release) TYPE="$3" ;;
+  *) echo "'This needs a type as third parameter, choose from "release" or "snapshot" or "rc<number>"'"; exit 1 ;;
+esac
+case "$2" in
+  gt|ps) PRODUCT="$2" ;;
+  *) echo 'This needs a product as second parameter, choose from "gt" or "ps"'; exit 1 ;;
+esac
 
 cat "$MODULE_LIST" | while read CURRENT_LINE
 do
 	REPO=`echo "$CURRENT_LINE" | cut -d ' ' -f 1`
 	HASH=`echo "$CURRENT_LINE" | cut -d ' ' -f 2`
 	VERSION=`echo "$CURRENT_LINE" | cut -d ' ' -f 3`
-	TEXT_VERSION="Released as version"
-	TEXT_DATE="Built on"
-	TYPE="release"
-	[ -n "$SUFFIX" ] && TEXT_VERSION="Tested as version" && TYPE="rc"
 	DATE=`echo "$CURRENT_LINE" | cut -d ' ' -f 4`
-
-	TAG_MESSAGE="Version bump to $REPO_VERSION"
-	TAG_NAME="version/$REPO_VERSION"
 
 	if [ -d "$REPO" ]
 	then
 		cd "$REPO"
-			echo Tagging repo $REPO with \"version/$VERSION$SUFFIX\" \(hash: $HASH\)
-			git tag -a -m "$TEXT_VERSION $VERSION" "version/$VERSION$SUFFIX" "$HASH"
-			echo Tagging repo $REPO with \"$TYPE/$DATE$SUFFIX\" \(version: $VERSION$SUFFIX / hash: $HASH\)
-			git tag -a -m "$TEXT_DATE $DATE as version $VERSION$SUFFIX" "$TYPE/$DATE$SUFFIX" "$HASH"
+			VERSION_TAG=$PRODUCT/$VERSION/$TYPE
+			DATE_TAG=$PRODUCT/$DATE/$TYPE
+			echo Tagging repo $REPO with \"$VERSION_TAG\" \(hash: $HASH\)
+			git tag -a -m "Version $VERSION" "$VERSION_TAG" "$HASH"
+			echo Tagging repo $REPO with \"$DATE_TAG\" \(version: $VERSION / hash: $HASH\)
+			git tag -a -m "Build on $DATE as version $VERSION" "$DATE_TAG" "$HASH"
 		cd ..
 	fi
 done
