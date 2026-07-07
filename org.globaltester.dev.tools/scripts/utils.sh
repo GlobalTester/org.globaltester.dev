@@ -99,7 +99,7 @@ function isWSL {
 
 function gtlic {
 	[ -e "$DATA_FOLDER"/gt_build.lic ] || ( echo Please store license file at "$DATA_FOLDER"/gt_build.lic; return 1 )
-	export GLOBALTESTER_LICENSE_DATA=`grep -v -e "--" "$DATA_FOLDER"/gt_build.lic | dos2unix | base64 -d | xxd -p | tr -d "\\n"`;
+	export GLOBALTESTER_LICENSE_DATA=`grep -v -- "--" "$DATA_FOLDER"/gt_build.lic | tr -d '[:space:]' | base64 -d | od -An -v -tx1 | tr -d '[:space:]'`;
 
 	if isWSL ; then
 		echo "Running in WSL"
